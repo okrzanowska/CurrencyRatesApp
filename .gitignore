@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Docker volumes
+pg_data/
+
+# Env / secrets
+.env
+appsettings.Local.json

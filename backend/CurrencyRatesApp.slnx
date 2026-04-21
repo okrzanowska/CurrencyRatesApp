@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CurrencyRatesApi.Tests/CurrencyRatesApi.Tests.csproj" />
+  <Project Path="CurrencyRatesApi/CurrencyRatesApi.csproj" />
+</Solution>
