@@ -1,0 +1,51 @@
+version: '3.9'
+
+services:
+
+  # --- Baza danych PostgreSQL ---
+  db:
+    image: postgres:16-alpine
+    container_name: currency_db
+    environment:
+      POSTGRES_DB:       currency_rates
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Backend ASP.NET Core Web API ---
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: currency_backend
+    ports:
+      - "5000:5000"
+    environment:
+      ConnectionStrings__DefaultConnection: >
+        Host=db;Port=5432;Database=currency_rates;Username=postgres;Password=postgres
+      ASPNETCORE_ENVIRONMENT: Production
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # --- Frontend Angular (nginx) ---
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: currency_frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:
