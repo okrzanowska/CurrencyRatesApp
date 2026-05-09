@@ -1,0 +1,44 @@
+.page {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .top-grid { grid-template-columns: 1fr; }
+}
+
+.full-width { width: 100%; }
+
+.filter-toggle {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.filter-toggle .mat-button-toggle { flex: 1; }
+
+.filter-params {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-params mat-form-field { min-width: 130px; }
+
+mat-card-content { padding-top: 16px !important; }
+
+.count {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #757575;
+  margin-left: 6px;
+}

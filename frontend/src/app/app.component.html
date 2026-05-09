@@ -1,0 +1,111 @@
+@if (loading) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<div class="page">
+
+  <div class="top-grid">
+
+    <!-- Pobierz z NBP -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Pobierz z API NBP</mat-card-title>
+        <mat-card-subtitle>Zapisz kursy dla wybranego dnia roboczego</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Data</mat-label>
+          <input matInput type="date" [(ngModel)]="selectedDate">
+        </mat-form-field>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-flat-button color="primary" (click)="fetchFromNbp()" [disabled]="loading">
+          Pobierz i zapisz
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Przeglądaj kursy -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Przeglądaj kursy</mat-card-title>
+        <mat-card-subtitle>Filtruj według zakresu dat</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-button-toggle-group [(ngModel)]="filterMode"
+                                 hideSingleSelectionIndicator
+                                 class="filter-toggle">
+          <mat-button-toggle value="all">Wszystkie</mat-button-toggle>
+          <mat-button-toggle value="date">Dzień</mat-button-toggle>
+          <mat-button-toggle value="year">Rok</mat-button-toggle>
+          <mat-button-toggle value="quarter">Kwartał</mat-button-toggle>
+          <mat-button-toggle value="month">Miesiąc</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <div class="filter-params">
+          @if (filterMode === 'date') {
+            <mat-form-field appearance="outline">
+              <mat-label>Data</mat-label>
+              <input matInput type="date" [(ngModel)]="selectedDate">
+            </mat-form-field>
+          }
+          @if (filterMode === 'year' || filterMode === 'quarter' || filterMode === 'month') {
+            <mat-form-field appearance="outline">
+              <mat-label>Rok</mat-label>
+              <mat-select [(ngModel)]="selectedYear">
+                @for (y of years; track y) { <mat-option [value]="y">{{ y }}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+          }
+          @if (filterMode === 'quarter') {
+            <mat-form-field appearance="outline">
+              <mat-label>Kwartał</mat-label>
+              <mat-select [(ngModel)]="selectedQuarter">
+                @for (q of quarters; track q) { <mat-option [value]="q">Q{{ q }}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+          }
+          @if (filterMode === 'month') {
+            <mat-form-field appearance="outline">
+              <mat-label>Miesiąc</mat-label>
+              <mat-select [(ngModel)]="selectedMonth">
+                @for (m of months; track m) {
+                  <mat-option [value]="m">{{ monthName(m) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-flat-button color="primary" (click)="loadRates()" [disabled]="loading">
+          Wczytaj
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+  </div>
+
+  <!-- Tabela wyników -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>
+        Wyniki
+        @if (tableMode === 'daily' && rates.length > 0) {
+          <span class="count">({{ rates.length }})</span>
+        }
+        @if (tableMode === 'aggregated' && aggregatedRates.length > 0) {
+          <span class="count">({{ aggregatedRates.length }})</span>
+        }
+      </mat-card-title>
+    </mat-card-header>
+    <mat-divider></mat-divider>
+    <mat-card-content>
+      <app-currency-table
+        [rates]="rates"
+        [aggregatedRates]="aggregatedRates"
+        [mode]="tableMode" />
+    </mat-card-content>
+  </mat-card>
+
+</div>

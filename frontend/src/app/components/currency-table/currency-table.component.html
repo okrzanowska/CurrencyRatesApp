@@ -1,0 +1,88 @@
+<div class="table-container">
+
+  @if (isEmpty) {
+    <div class="empty-state empty-msg">
+      <p>{{ emptyMessage }}</p>
+    </div>
+
+  } @else if (mode === 'daily') {
+
+    <!-- Tabela dzienna (filtr: wszystkie / dzień) -->
+    <div class="table-scroll">
+      <mat-table [dataSource]="dailyDataSource" matSort>
+
+        <ng-container matColumnDef="effectiveDate">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Data</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.effectiveDate }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="currencyCode">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Kod</mat-header-cell>
+          <mat-cell *matCellDef="let r">
+            <span class="currency-code">{{ r.currencyCode }}</span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="currencyName">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Waluta</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.currencyName }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="mid">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Kurs (PLN)</mat-header-cell>
+          <mat-cell *matCellDef="let r"><strong>{{ r.mid | number:'1.4-4' }}</strong></mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="dailyColumns; sticky: true"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: dailyColumns;" class="data-row"></mat-row>
+
+      </mat-table>
+    </div>
+
+  } @else {
+
+    <!-- Tabela zagregowana (filtr: rok / kwartał / miesiąc) -->
+    <div class="table-scroll">
+      <mat-table [dataSource]="aggregatedRates">
+
+        <ng-container matColumnDef="currencyCode">
+          <mat-header-cell *matHeaderCellDef>Kod</mat-header-cell>
+          <mat-cell *matCellDef="let r">
+            <span class="currency-code">{{ r.currencyCode }}</span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="currencyName">
+          <mat-header-cell *matHeaderCellDef>Waluta</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.currencyName }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="avgMid">
+          <mat-header-cell *matHeaderCellDef>Średni (PLN)</mat-header-cell>
+          <mat-cell *matCellDef="let r"><strong>{{ r.avgMid | number:'1.4-4' }}</strong></mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="minMid">
+          <mat-header-cell *matHeaderCellDef>Min (PLN)</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.minMid | number:'1.4-4' }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="maxMid">
+          <mat-header-cell *matHeaderCellDef>Max (PLN)</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.maxMid | number:'1.4-4' }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="sampleCount">
+          <mat-header-cell *matHeaderCellDef>Dni</mat-header-cell>
+          <mat-cell *matCellDef="let r">{{ r.sampleCount }}</mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="aggColumns; sticky: true"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: aggColumns;" class="data-row"></mat-row>
+
+      </mat-table>
+    </div>
+
+  }
+
+</div>
