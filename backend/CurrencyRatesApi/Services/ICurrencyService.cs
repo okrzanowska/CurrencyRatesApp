@@ -20,4 +20,10 @@ public interface ICurrencyService
 
     /// <summary>Pobiera dane z API NBP i zapisuje nowe kursy do bazy. Zwraca liczbę zapisanych rekordów.</summary>
     Task<int> FetchAndSaveRatesAsync(DateOnly date);
+
+    /// <summary>
+    /// Pobiera dane z API NBP dla zakresu dat (dni robocze).
+    /// Weekendy, święta i daty przyszłe są automatycznie pomijane.
+    /// </summary>
+    Task<FetchRangeResult> FetchAndSaveRatesForRangeAsync(DateOnly startDate, DateOnly endDate);
 }

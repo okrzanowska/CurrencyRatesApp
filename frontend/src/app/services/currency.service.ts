@@ -56,10 +56,10 @@ export class CurrencyService {
   }
 
   /**
-   * Wywołuje endpoint POST /fetch - backend pobiera dane z API NBP
-   * i zapisuje je do bazy danych dla podanej daty.
+   * Wywołuje endpoint POST /fetch/range - backend pobiera dane z API NBP
+   * dla każdego dnia roboczego z podanego przedziału i zapisuje do bazy.
    */
-  fetchFromNbp(date: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.api}/fetch`, { date });
+  fetchRange(startDate: string, endDate: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.api}/fetch/range`, { startDate, endDate });
   }
 }

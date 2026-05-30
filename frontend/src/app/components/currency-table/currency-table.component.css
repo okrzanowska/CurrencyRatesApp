@@ -7,11 +7,39 @@
   gap: 8px;
 }
 
-.empty-state mat-icon { font-size: 40px; width: 40px; height: 40px; }
-
 .table-scroll { overflow-x: auto; }
 
 mat-table { width: 100%; }
+
+/* Kolumna Data - szersza bo mieści zakres "DD.MM.YYYY - DD.MM.YYYY" */
+mat-cell.mat-column-effectiveDate,
+mat-header-cell.mat-column-effectiveDate,
+mat-cell.mat-column-dateRange,
+mat-header-cell.mat-column-dateRange {
+  min-width: 190px;
+  flex: 0 0 190px;
+}
+
+/* Kolumna Kod - wąska */
+mat-cell.mat-column-currencyCode,
+mat-header-cell.mat-column-currencyCode {
+  min-width: 60px;
+  flex: 0 0 60px;
+}
+
+/* Kolumny kursów - wyrównanie do prawej */
+mat-cell.mat-column-mid,
+mat-header-cell.mat-column-mid,
+mat-cell.mat-column-avgMid,
+mat-header-cell.mat-column-avgMid,
+mat-cell.mat-column-minMid,
+mat-header-cell.mat-column-minMid,
+mat-cell.mat-column-maxMid,
+mat-header-cell.mat-column-maxMid {
+  justify-content: flex-end;
+  min-width: 110px;
+  flex: 0 0 110px;
+}
 
 .currency-code {
   font-family: 'Roboto Mono', monospace;

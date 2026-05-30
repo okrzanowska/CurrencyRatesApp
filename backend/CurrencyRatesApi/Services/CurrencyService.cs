@@ -100,6 +100,36 @@ public class CurrencyService : ICurrencyService
             .OrderBy(r => r.CurrencyCode)
             .ToListAsync();
 
+    public async Task<FetchRangeResult> FetchAndSaveRatesForRangeAsync(DateOnly startDate, DateOnly endDate)
+    {
+        int saved   = 0;
+        int skipped = 0;
+        var today   = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+
+        for (var date = startDate; date <= endDate; date = date.AddDays(1))
+        {
+            // Pomijamy weekendy i daty przyszłe
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday || date > today)
+            {
+                skipped++;
+                continue;
+            }
+
+            try
+            {
+                int count = await FetchAndSaveRatesAsync(date);
+                saved += count;
+            }
+            catch (NbpNoDataException)
+            {
+                // Święto lub dzień bez publikacji NBP - pomijamy
+                skipped++;
+            }
+        }
+
+        return new FetchRangeResult(saved, skipped);
+    }
+
     public async Task<int> FetchAndSaveRatesAsync(DateOnly date)
     {
         var tables = await _nbp.FetchRatesForDateAsync(date);

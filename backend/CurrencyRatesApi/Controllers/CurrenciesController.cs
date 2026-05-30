@@ -108,7 +108,6 @@ public class CurrenciesController : ControllerBase
         }
         catch (NbpNoDataException ex)
         {
-            // Czytelny komunikat dla weekendów i świąt
             return BadRequest(new { message = ex.Message });
         }
         catch (HttpRequestException ex)
@@ -116,7 +115,41 @@ public class CurrenciesController : ControllerBase
             return BadRequest(new { message = $"Błąd połączenia z API NBP: {ex.Message}" });
         }
     }
+
+    // POST /api/currencies/fetch/range
+    [HttpPost("fetch/range")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
+    public async Task<ActionResult> FetchRange([FromBody] FetchRangeRequest request)
+    {
+        if (!DateOnly.TryParse(request.StartDate, out var start) ||
+            !DateOnly.TryParse(request.EndDate,   out var end))
+            return BadRequest("Nieprawidłowy format daty. Użyj: yyyy-MM-dd");
+
+        if (start > end)
+            return BadRequest("Data poczatkowa nie moze byc pozniejsza niz data koncowa.");
+
+        try
+        {
+            var result = await _service.FetchAndSaveRatesForRangeAsync(start, end);
+
+            string msg = result.Saved > 0
+                ? $"Zapisano {result.Saved} nowych kursów (pominieto {result.Skipped} dni)."
+                : result.Skipped > 0
+                    ? $"Pominieto {result.Skipped} dni (weekendy/swieta). Dane juz byly w bazie."
+                    : "Dane juz sa zapisane w bazie danych.";
+
+            return Ok(new { message = msg });
+        }
+        catch (HttpRequestException ex)
+        {
+            return BadRequest(new { message = $"Blad polaczenia z API NBP: {ex.Message}" });
+        }
+    }
 }
 
 /// <summary>Ciało żądania POST /fetch.</summary>
 public record FetchRequest(string Date);
+
+/// <summary>Ciało żądania POST /fetch/range.</summary>
+public record FetchRangeRequest(string StartDate, string EndDate);
